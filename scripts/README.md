@@ -1,0 +1,11 @@
+# 데이터 갱신 메모
+
+- `data/data19.js` : 롤체지지(LoLCHESS.GG)에서 브라우저로 모은 세트 19 원본 상수 (기물 U, 특성 BP, 아이템 I, 덱 D, 증강 AUG/AUGI, 통계 STATS, 유물 ART, 상징 EMBL/EMBTIP, 이미지 경로 RC, 증강 AX)
+- `data/hand.js` : 직접 쓴 부분 (덱 팁 TIPS, 상징·유물 통계 ISTAT, 덱 확정 증강 AUGFIX, 증강 메모 ANOTE)
+- `data/patches.js` : 패치 탭 내용
+- `scripts/migrate19.js` : 세트 18 index.html → 세트 19로 한 번 바꾼 스크립트 (기록용)
+- `scripts/check.js` : 헤드리스 점검 (`node scripts/check.js`, playwright 필요)
+
+수집 방법: 롤체지지 /meta, /decks 페이지의 `__NEXT_DATA__` (championRefs, traitsRefs, itemRefs, getGuideDecks, augmentRefs, meta-statistics)와
+/builder/guide/<key> 페이지(lv5~lv10 보드, 공략 본문)를 브라우저에서 읽어 위 형식으로 만든다.
+상징·유물 통계는 tft.dakgg.io /api/v1/meta-deck-items (tierId=1, queueId=1100).
