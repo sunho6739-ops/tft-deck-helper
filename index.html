@@ -76,7 +76,7 @@ input[type=search]{width:100%;background:var(--surface);border:1px solid var(--l
 .costrow{display:flex;gap:8px;align-items:flex-start}
 .costtag{flex:none;width:30px;font-family:var(--display);font-size:15px;padding-top:12px}
 .tiles{display:flex;flex-wrap:wrap;gap:6px 4px;min-width:0}
-.tile{width:58px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;font-size:11.5px;line-height:1.2;text-align:center;color:var(--fg)}
+button.tile.tap{cursor:pointer;font:inherit}button.tile.tap:hover .pt{outline:2px solid var(--accent);outline-offset:1px}.tile{width:58px;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:0;font-size:11.5px;line-height:1.2;text-align:center;color:var(--fg)}
 .tile>span:last-child{overflow-wrap:anywhere}
 .pt{position:relative;width:46px;height:46px;border-radius:7px;border:2px solid var(--c1);background:var(--raised);display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:18px;color:var(--muted);overflow:hidden;flex:none}
 .pt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -901,7 +901,7 @@ function renderComps(){ renderFull();
 const mini=(id,tmp)=>`<span class="mini k${UM[id].cost}${tmp?" tmpu":""}">${unitPt(id)}${esc(UM[id].ko)}</span>`;
 function unitTag(id,role,goal,tmp){const u=UM[id],L=LVL(id);
   const b=(role?`<span class="bdg top">${role}</span>`:tmp?'<span class="bdg top tmp">임시</span>':"")+(L?lvBadge(id):goal===3?'<span class="bdg goal">3성 목표</span>':"");
-  return `<span class="tile k${u.cost}${L?" s"+L:""}" title="${esc(u.ko)}${role?" · "+role:""}${goal===3?" · 3성 목표":""}">${unitPt(id,b)}<span>${esc(u.ko)}</span></span>`;}
+  return `<button type="button" class="tile tap k${u.cost}${L?" s"+L:""}" data-tu="${id}" aria-pressed="${L>0}" title="${esc(u.ko)}${role?" · "+role:""}${goal===3?" · 3성 목표":""} · 누르면 내 기물에 추가">${unitPt(id,b)}<span>${esc(u.ko)}</span></button>`;}
 function itemRow(o,to){
   to=to?` <em>→ ${to}</em>`:"";
   if(o.st==="special"){const have=state.sp.has(N2K[o.n]); return `<li><span class="ic">${N2K[o.n]?img("x/"+N2K[o.n]):""}</span><span class="it">${o.n}${to}<small>${SPECIAL[o.n]||"조합 불가"}</small></span><span class="st ${have?"now":"none"}">${have?"보유":"특수"}</span></li>`;}
@@ -1056,10 +1056,10 @@ function renderDecks(){
     const pinned=state.pin===d.k;
     const foldBtn=`<button type="button" class="pinb foldb" data-fold="${d.k}" data-open="${open?1:0}" aria-expanded="${open}">${open?"접기 ▲":"펼치기 ▼"}</button>`;
     const rank=pinned?`<span class="rank pinlab">고정한 덱</span>`:`<span class="rank">${ix+(pinR?0:1)}순위</span>`;
-    if(!open)return `<article class="deck folded${pinned?" pinned":""}">
+    if(!open)return `<article class="deck folded${pinned?" pinned":""}" data-dk="${d.k}">
       <div class="decktitle">${rank}<span class="name">${esc(d.n)}</span>${needTag(d)}${state.contest.get(d.k)?`<span class="tag needno">겹침 ${state.contest.get(d.k)>1?"2명+":"1명"}</span>`:""}<span class="acts">${foldBtn}</span></div>
     </article>`;
-    return `<article class="deck${first&&!pinR?" top":""}${pinned?" pinned":""}">
+    return `<article class="deck${first&&!pinR?" top":""}${pinned?" pinned":""}" data-dk="${d.k}">
       <div class="decktitle">${rank}<span class="name">${esc(d.n)}</span>
       <div class="tags"><span class="tag ${df[1]}">난이도 ${df[0]}</span><span class="tag">${STYLE[d.st]}</span>${needTag(d)}${state.contest.get(d.k)?`<span class="tag needno">겹침 ${state.contest.get(d.k)>1?"2명+":"1명"}</span>`:""}${d.core.map(t=>`<span class="tag">${t}</span>`).join("")}</div><span class="acts"><button type="button" class="pinb${pinned?" on":""}" data-pin="${d.k}">${pinned?"고정 해제":"이 덱으로 고정"}</button>${foldBtn}</span></div>
       ${d.s?`<div class="stats" title="롤체지지 통계 덱 「${esc(d.s[4])}」 기준"><span class="${state.sort==="avg"?"hi":""}"><b>${d.s[0].toFixed(2)}</b>평균 등수</span><span class="${state.sort==="win"?"hi":""}"><b>${d.s[1].toFixed(1)}%</b>1등</span><span><b>${d.s[2].toFixed(1)}%</b>4등 안</span><span>${d.s[3].toLocaleString("ko-KR")}판${d.s[3]<1000?" · 표본 적음":""} · 통계 덱 「${esc(d.s[4])}」</span></div>`:`<p class="meta">이 덱은 롤체지지 메타 통계에 짝이 되는 덱이 없습니다.</p>`}
@@ -1070,6 +1070,11 @@ function renderDecks(){
   $("barlabel").textContent=pinR?"고정한 덱":"지금 1순위";
 }
 $("decks").addEventListener("click",e=>{
+  const tu=e.target.closest("[data-tu]"); if(tu){ // tile inside a deck: toggle ownership, keep that deck where it was on screen
+    const art=tu.closest("[data-dk]"), k=art&&art.dataset.dk, top=art&&art.getBoundingClientRect().top;
+    if(k)state.fold.set(k,true); cycleUnit(tu.dataset.tu);
+    const now=k&&document.querySelector(`#decks [data-dk="${k}"]`); if(now)window.scrollBy(0,now.getBoundingClientRect().top-top);
+    return;}
   const ct=e.target.closest("[data-contest]"); if(ct){const [k,v]=ct.dataset.contest.split(":"); if(+v)state.contest.set(k,+v); else state.contest.delete(k); state.fold.set(k,true); renderDecks(); return;}
   const op=e.target.closest(".contest [data-open]"); if(op){state.pin=op.dataset.open; state.fold.set(state.pin,true); renderDecks(); $("results").scrollIntoView({block:"start"}); return;}
   const m=e.target.closest("[data-more]"); if(m){state.count=Math.max(5,Math.min(D.length,state.count+Number(m.dataset.more))); renderDecks(); return;}
@@ -1338,13 +1343,15 @@ function clearExample(){ if(state.example){state.owned.clear();state.lv={};state
 $("unitgrid").addEventListener("click",e=>{
   const x=e.target.closest("[data-rm]");
   if(x){const id=x.dataset.rm; if(state.example){state.example=false;} state.owned.delete(id); delete state.lv[id]; touched(); renderAll(); return;}
-  const b=e.target.closest("[data-u]"); if(!b)return; const id=b.dataset.u;
+  const b=e.target.closest("[data-u]"); if(!b)return; cycleUnit(b.dataset.u);});
+// same cycle as the left grid: none -> owned -> 2-star -> 3-star -> none
+function cycleUnit(id){
   clearExample();
   if(!state.owned.has(id))state.owned.add(id);
   else if(!state.lv[id])state.lv[id]=2;
   else if(state.lv[id]===2)state.lv[id]=3;
   else{state.owned.delete(id);delete state.lv[id];}
-  touched(); renderAll();});
+  touched(); renderAll();}
 $("compgrid").addEventListener("click",e=>{const b=e.target.closest("[data-c]"); if(!b)return;
   clearExample();
   const id=b.dataset.c; state.inv[id]=Math.max(0,Math.min(20,(state.inv[id]||0)+Number(b.dataset.d))); touched(); renderAll();});
