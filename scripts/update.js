@@ -17,6 +17,6 @@ if(inp.STATS){ const old=get('STATS'); if(JSON.stringify(old)!==JSON.stringify(i
 const n=inp.itemGames>=1000?`${Math.round(inp.itemGames/1000)}천`:`${Math.round(inp.itemGames/10)*10}`;
 h=h.replace(/약 [0-9천,]+판뿐/g,`약 ${n}판뿐`).replace(/약 [0-9천,]+판, 표본 적음/g,`약 ${n}판, 표본 적음`);
 const mt=inp.matches>=10000?`${Math.floor(inp.matches/10000)}만 ${Math.round(inp.matches%10000/1000)}천 판`:`${inp.matches}판`;
-h=h.replace(/메타 통계\(([0-9.a-z]+), 약 [^)]*판\)/,`메타 통계(${inp.patch}, 약 ${mt})`);
+h=h.replace(/메타 통계\(([0-9.a-z]+), 약 [^)]*판\)/g,`메타 통계(${inp.patch}, 약 ${mt})`);
 h=h.replace(/패치 [0-9.]+[a-z]? · 롤체지지 추천 메타 기준 · \d{4}-\d{2}-\d{2} 반영/,`패치 ${inp.patch} · 롤체지지 추천 메타 기준 · ${inp.date} 반영`);
 fs.writeFileSync(f,h); console.log('updated', inp.date, Object.keys(IS).length,'item stats', inp.STATS?'deck stats given':'deck stats unchanged');

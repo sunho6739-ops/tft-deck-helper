@@ -6,6 +6,7 @@
 - `scripts/migrate19.js` : 세트 18 index.html → 세트 19로 한 번 바꾼 스크립트 (기록용)
 - `scripts/collect-stats.js` : 브라우저(롤체지지 페이지)에 붙여 넣어 하루치 통계 JSON을 만드는 코드
 - `scripts/update.js` : `node scripts/update.js data/stats-날짜.json` 으로 덱 통계·상징/유물 통계·날짜를 index.html에 반영 (STATS가 null이면 덱 통계는 그대로)
+- `scripts/add-decks.js` : 새 공략 덱 추가 (`node scripts/add-decks.js data/decks-날짜.json`, 덱마다 tip·aug 포함)
 - `scripts/check.js` : 헤드리스 점검 (`node scripts/check.js`, playwright 필요)
 
 수집 방법: 롤체지지 /meta, /decks 페이지의 `__NEXT_DATA__` (championRefs, traitsRefs, itemRefs, getGuideDecks, augmentRefs, meta-statistics)와
