@@ -20,3 +20,5 @@ const mt=inp.matches>=10000?`${Math.floor(inp.matches/10000)}만 ${Math.round(in
 h=h.replace(/메타 통계\(([0-9.a-z]+), 약 [^)]*판\)/g,`메타 통계(${inp.patch}, 약 ${mt})`);
 h=h.replace(/패치 [0-9.]+[a-z]? · 롤체지지 추천 메타 기준 · \d{4}-\d{2}-\d{2} 반영/,`패치 ${inp.patch} · 롤체지지 추천 메타 기준 · ${inp.date} 반영`);
 fs.writeFileSync(f,h); console.log('updated', inp.date, Object.keys(IS).length,'item stats', inp.STATS?'deck stats given':'deck stats unchanged');
+// patch version in the fixed texts
+{let t=fs.readFileSync(f,'utf8'); t=t.replace(/(아이템 통계\(마스터 이상, 패치 )[0-9.]+[a-z]?/g,'$1'+inp.patch).replace(/[0-9]+\.[0-9]+[a-z]? 평균 등수가 좋은/g,inp.patch+' 평균 등수가 좋은'); fs.writeFileSync(f,t);}
