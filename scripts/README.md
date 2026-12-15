@@ -9,6 +9,7 @@
 - `scripts/sync-decks.js` : 공략 덱이 바뀐 날 (`node scripts/sync-decks.js data/decks-날짜.raw.json data/decks-날짜.meta.json`)
 - `data/unlock.js` : 해금 챔피언 조건 (index.html의 UNLOCK)
 - `scripts/add-decks.js` : 새 공략 덱 추가 (`node scripts/add-decks.js data/decks-날짜.json`, 덱마다 tip·aug 포함)
+- `scripts/check-refs.browser.js` + `scripts/site-sig.js` + `scripts/site-desc.js` : 매 업데이트마다 기물·아이템·상징·유물·증강·해금·특성 목록과 설명이 바뀌었는지 비교
 - `scripts/check.js` : 헤드리스 점검 (`node scripts/check.js`, playwright 필요)
 
 수집 방법: 롤체지지 /meta, /decks 페이지의 `__NEXT_DATA__` (championRefs, traitsRefs, itemRefs, getGuideDecks, augmentRefs, meta-statistics)와
