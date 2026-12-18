@@ -20,3 +20,4 @@
 - `scripts/apply-refs.js data/refs-날짜.json` : 바뀐 증강·유물·상징 설명을 index.html / data19.js / hand.js에 반영 (`new`: 신규 증강 [파일, 등급], `rename`: 이름 변경)
 - `scripts/guide-decks.browser.js` : 새 공략 덱 키(8자)를 넣고 브라우저에서 실행 → sync-decks.js용 raw 덱. c/t(캐리/탱커)는 추측이라 확인 후 사용. 증강 별칭(예: 파묻힌 보물 → 파묻힌 보물 III)은 AX 이름으로 맞춘다.
 - `scripts/collect-stats.js` : 같은 통계 덱이 여러 공략 덱에 붙으면 가장 잘 맞는 덱 하나만 남긴다(who).
+- collect-stats: 새 소규모 패치 첫날처럼 표본이 적으면 /decks?hl=ko&patch=1902&revision=0, dak.gg API에 &patch=1902&revision=0 을 붙여 이전 리비전 통계를 받을 수 있다.
