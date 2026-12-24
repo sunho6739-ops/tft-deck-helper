@@ -5,7 +5,7 @@ const nd=h=>JSON.parse(h.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/scr
 const qs=async u=>nd(await (await fetch(u)).text()).props.pageProps.dehydratedState.queries;
 const find=(Q,k)=>{const q=Q.find(q=>JSON.stringify(q.queryKey).includes(k)); return q&&q.state.data;};
 const m=await qs('/meta?hl=ko'), dk=await qs('/decks?hl=ko');
-const ch=find(m,'championRefs').champions, gd=find(m,'getGuideDecks'), it=find(m,'itemRefs').items, ms=find(dk,'meta-statistics');
+const ch=find(m,'championRefs').champions, gd=find(m,'getGuideDecks'), it=find(m,'itemRefs').items, ms=find(dk,'meta-statistics')||find(dk,'deck-list'); // 12/24: lolchess renamed the query to deck-list
 const UMx=Object.fromEntries(ch.filter(c=>c.cost[0]>0).map(c=>[c.key,c]));
 const i2k=Object.fromEntries(ch.map(c=>[c.imageUrl,c.key])), chm=Object.fromEntries(ms.refs.champions.map(c=>[c.key,i2k[c.imageUrl]]));
 const MS=ms.metaDeckList.metaDecks.map(x=>({m:x,ids:new Set(x.deck.champions.map(c=>chm[c.key]).filter(k=>UMx[k]))}));
@@ -28,5 +28,5 @@ const ISTAT={};
 j.metaDeckItem.metaDeckItemStats.forEach(s=>{const k=dk2k[s.key]; if(!k||!want.has(k)||s.plays<20)return;
   ISTAT[k]=[+(+s.avgPlacement).toFixed(2),+(s.tops/s.plays*100).toFixed(1),+(s.wins/s.plays*100).toFixed(1),s.plays,(s.itemChampionStats||[]).slice(0,3).map(c=>[ck[c.key]||c.key,c.plays,+(+c.avgPlacement).toFixed(2)])];});
 const pv=ms.patchRevisions[0].patchVersion;
-return JSON.stringify({patch:pv,guide:gd.guides[0].name,matches:ms.metaDeckList.matches,itemGames:j.metaDeckItem.matchCount,guideKeys:gd.guideDecks.map(g=>g.teamBuilderKey),STATS,ISTAT});
+return JSON.stringify({patch:pv,guide:gd.guides[0].name,matches:ms.metaDeckList.matches||Math.round(ms.metaDeckList.metaDecks.filter(x=>x.pickRate>0).map(x=>x.plays/x.pickRate).sort((a,b)=>a-b)[Math.floor(ms.metaDeckList.metaDecks.length/2)]), // no matches field since 12/24: plays/pickRateitemGames:j.metaDeckItem.matchCount,guideKeys:gd.guideDecks.map(g=>g.teamBuilderKey),STATS,ISTAT});
 })()
