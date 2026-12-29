@@ -20,7 +20,7 @@ gd.guideDecks.forEach(g=>{
     let n=0; A.forEach(a=>{if(x.ids.has(a))n++;}); const j=n/(A.size+x.ids.size-n);
     if(!aug&&!nm.includes(cn)&&j<0.8)return; if(j>bs||(j===bs&&best&&x.m.plays>best.m.plays)){bs=j;best=x;}});
   if(best&&bs>=(aug?0.4:0.6)){const x=best.m, w=x.deckNameKo+'|'+x.plays; if(who[w]&&who[w][1]>=bs)return; if(who[w])delete STATS[who[w][0]]; who[w]=[g.teamBuilderKey,bs]; STATS[g.teamBuilderKey]=[x.avgPlacement,+x.winRate.toFixed(1),+x.topRate.toFixed(1),x.plays,x.deckNameKo];}});
-const j=await (await fetch('https://tft.dakgg.io/api/v1/meta-deck-items?tierId=1&queueId=1100&from=web')).json();
+const j=await (await fetch('https://tft.dakgg.io/api/v1/meta-deck-items?tierId=1&queueId=1100&from=web&dt=0')  // dt=0: whole patch revision (default dt=3 = last 3 days)).json();
 const n2k=Object.fromEntries(it.map(i=>[i.name,i.key])), dk2k={}; ms.refs.items.forEach(i=>{dk2k[i.key]=n2k[i.name];}); it.forEach(i=>{dk2k[i.ingameKey]=dk2k[i.ingameKey]||i.key;});
 const ck=Object.fromEntries(ch.map(c=>[c.ingameKey,c.key]));
 const want=new Set(it.filter(i=>/상징$/.test(i.name)||!/Standard|Radiant/.test(i.ingameIcon||'')).map(i=>i.key));

@@ -14,8 +14,9 @@ if(inp.STATS){ const old=get('STATS'); if(JSON.stringify(old)!==JSON.stringify(i
   const prev=Object.fromEntries(Object.entries(old).map(([k,v])=>[k.slice(0,8),v]));
   line(/^const STATS_PREV=.*;$/m,'const STATS_PREV='+JSON.stringify(prev)+';');
   line(/^const STATS=.*;$/m,'const STATS='+JSON.stringify(inp.STATS)+';'); } }
-const n=inp.itemGames>=1000?`${Math.round(inp.itemGames/1000)}천`:`${Math.round(inp.itemGames/10)*10}`;
-h=h.replace(/약 [0-9천,]+ 판 기준입니다/g,`약 ${n} 판 기준입니다`).replace(/통계\(약 [0-9천,]+ 판\)/g,`통계(약 ${n} 판)`);
+const kn=x=>x>=10000?(Math.round(x%10000/1000)?`${Math.floor(x/10000)}만 ${Math.round(x%10000/1000)}천`:`${Math.floor(x/10000)}만`):x>=1000?`${Math.round(x/1000)}천`:`${Math.round(x/10)*10}`;
+const n=kn(inp.itemGames);
+h=h.replace(/약 [0-9만천, ]+? 판 기준입니다/g,`약 ${n} 판 기준입니다`).replace(/통계\(약 [0-9만천, ]+? 판\)/g,`통계(약 ${n} 판)`);
 const mt=inp.matches>=10000?`${Math.floor(inp.matches/10000)}만 ${Math.round(inp.matches%10000/1000)}천 판`:`${inp.matches}판`;
 h=h.replace(/메타 통계\(([0-9.a-z]+), 약 [^)]*판\)/g,`메타 통계(${inp.patch}, 약 ${mt})`);
 h=h.replace(/패치 [0-9.]+[a-z]? · 롤체지지 추천 메타 기준 · \d{4}-\d{2}-\d{2} 반영/,`패치 ${inp.patch} · 롤체지지 추천 메타 기준 · ${inp.date} 반영`);
