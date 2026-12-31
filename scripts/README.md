@@ -23,3 +23,4 @@
 - collect-stats: 새 소규모 패치 첫날처럼 표본이 적으면 /decks?hl=ko&patch=1902&revision=0, dak.gg API에 &patch=1902&revision=0 을 붙여 이전 리비전 통계를 받을 수 있다.
 - 12/24: 롤체지지 /decks 쿼리 이름이 meta-statistics → deck-list로 바뀌었고 matches 필드가 없어졌다. 판수는 plays/pickRate의 중앙값으로 계산한다.
 - 12/29: dak.gg 아이템 통계는 dt=3(최근 3일)이 기본. &dt=0 이면 현재 패치 리비전 전체(19.2b 약 21만 판). 덱 통계는 dt=3만 지원. 힘의 성배/란두인의 예언/지크의 전령은 12/23쯤부터 dak.gg 집계에서 빠짐.
+- 12/31: 통계 연결 규칙 보강 — 통계 덱 메인 캐리(deckChampionKey)가 공략 덱의 아이템 보유 챔피언이면 +0.2, 아니면 Jaccard 0.9 이상일 때만 연결.
